@@ -3,7 +3,7 @@ import "dotenv/config";
 import  connectDB  from "./lib/db.js";
 import User from "./models/user.module.js"
 import { clerkMiddleware } from '@clerk/express'
-import cors from cors
+import cors from "cors"
 import fs from "fs"
 import path from "path"
 
