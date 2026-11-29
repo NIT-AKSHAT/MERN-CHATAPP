@@ -4,17 +4,28 @@ import  connectDB  from "./lib/db.js";
 import User from "./models/user.module.js"
 import { clerkMiddleware } from '@clerk/express'
 import cors from cors
+import fs from "fs"
+import path from "path"
+
 
 const app=express();
 const PORT=process.env.PORT;
 
-app.get('/',function(req,res){
-    res.status(200).send("hi");
-});
+
+const publicDir=path.join(process.cwd(),"public");
 
 app.use(express.json());
 app.use(cors({origin:FRONTEND_URL, credentials:true}));
 app.use(clerkMiddleware());
+
+
+if(fs.existsSync(publicDir)){
+  app.use(express.static(publicDir));
+
+  app.get("/{*any}",function(req,res,next){
+    res.sendFile(path.join(publicDir,"index.html"),(err)=>next(err));
+  })
+}
 
 const startServer = async () => {
   try {
