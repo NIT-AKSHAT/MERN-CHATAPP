@@ -24,6 +24,7 @@ app.use(cors({origin:FRONTEND_URL, credentials:true}));
 app.use("/api/webhooks/clerk",express.raw({type:"application/json"}),clerkWebhook)
 app.use(express.json());
 app.use(clerkMiddleware());
+app.get("/api/health",(req,res)=>res.json({ok:true}));
 app.use("/api/auth",authRoutes);
 app.use("/api/messages",messageRoutes);
 
@@ -38,7 +39,12 @@ if(fs.existsSync(publicDir)){
 
 const startServer = async () => {
   try {
+    for (const name of ["MONGO_URL","CLERK_SECRET_KEY","CLERK_PUBLISHABLE_KEY"]) {
+      if (!process.env[name]) console.warn(`WARNING: ${name} is not set in backend/.env - the app will not work without it`);
+    }
     await connectDB();
+    const userCount = await User.countDocuments();
+    console.log(`Users in database: ${userCount}${userCount === 0 ? " (run 'npm run db:seed' to add sample users)" : ""}`);
     server.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
