@@ -29,6 +29,7 @@ function ChatSidebar() {
   const conversations = useChatStore((state) => state.conversations);
 
   const users = useChatStore((state) => state.users);
+  const usersError = useChatStore((state) => state.usersError);
 
   const searchQuery = useChatStore((state) => state.searchQuery);
   const setSearchQuery = useChatStore((state) => state.setSearchQuery);
@@ -135,8 +136,14 @@ function ChatSidebar() {
         </Tabs.Panel>
 
         <Tabs.Panel id="users" className="flex-1 overflow-x-hidden overflow-y-auto outline-none">
-          {filteredUsers.length === 0 ? (
-            <p className="px-4 py-6 text-center text-sm text-muted">No people match your search.</p>
+          {usersError ? (
+            <p className="px-4 py-6 text-center text-sm text-danger">{usersError}</p>
+          ) : filteredUsers.length === 0 ? (
+            <p className="px-4 py-6 text-center text-sm text-muted">
+              {users.length === 0
+                ? "No other users yet. Sign in with another account or run `npm run db:seed` in backend."
+                : "No people match your search."}
+            </p>
           ) : (
             filteredUsers.map((user) => (
               <ConversationRow

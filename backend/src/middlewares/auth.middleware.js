@@ -1,5 +1,5 @@
 import { getAuth } from "@clerk/express";
-import User from "../models/user.module.js"
+import { ensureUser } from "../lib/ensureUser.js"
 
 export async function protectRoute(req,res,next){
     try{
@@ -10,13 +10,8 @@ export async function protectRoute(req,res,next){
             return;
         }
 
-        const user=await User.findOne({clerkId:userId});
-
-
-        if(!user){
-            res.status(404).json({message: "User profile is not synced yet"});
-            return;
-        }
+        // creates the MongoDB profile on first request if the webhook has not synced it
+        const user=await ensureUser(userId);
 
         req.user=user;
         next();

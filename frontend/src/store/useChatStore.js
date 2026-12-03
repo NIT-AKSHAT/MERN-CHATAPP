@@ -14,6 +14,7 @@ function readSoundEnabled() {
 
 export const useChatStore = create((set, get) => ({
   users: [],
+  usersError: null,
   conversations: [],
   // raw messages from the API, keyed by the other user's _id
   messagesByConversation: {},
@@ -40,9 +41,13 @@ export const useChatStore = create((set, get) => ({
   getUsers: async () => {
     try {
       const res = await axiosInstance.get("/messages/users");
-      set({ users: res.data });
+      set({ users: res.data, usersError: null });
     } catch (error) {
       console.error("Error in getUsers:", error);
+      set({
+        usersError:
+          error.response?.data?.message ?? "Could not reach the server. Is the backend running?",
+      });
     }
   },
 
