@@ -2,9 +2,14 @@
 import ImageKit, {toFile} from "@imagekit/nodejs";
 import "dotenv/config";
 
-const imagekit = new ImageKit({
-    privateKey: process.env.IMG_KIT_KEY
-});
+// Created lazily so the server can start even when IMG_KIT_KEY is not set.
+let imagekit = null;
+function getImageKit(){
+    if(!imagekit){
+        imagekit = new ImageKit({ privateKey: process.env.IMG_KIT_KEY });
+    }
+    return imagekit;
+}
 
 function hasImageKitConfig(){
     return Boolean(process.env.IMG_KIT_KEY);
@@ -19,7 +24,7 @@ function createFileName(originalName = "upload"){
 async function uploadChatMedia(file){
     const fileName = createFileName(file.originalname);
 
-    const result = await imagekit.files.upload({
+    const result = await getImageKit().files.upload({
         file: await toFile(file.buffer, fileName, {
             type: file.mimetype
         }),

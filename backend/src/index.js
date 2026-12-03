@@ -19,14 +19,14 @@ const FRONTEND_URL=process.env.FRONTEND_URL || true;
 
 const publicDir=path.join(process.cwd(),"public");
 
-app.use(express.json());
 app.use(cors({origin:FRONTEND_URL, credentials:true}));
+// Webhook needs the raw body (Svix signature), so mount it before express.json()
+app.use("/api/webhooks/clerk",express.raw({type:"application/json"}),clerkWebhook)
+app.use(express.json());
 app.use(clerkMiddleware());
 app.use("/api/auth",authRoutes);
 app.use("/api/messages",messageRoutes);
 
-
-app.use("/api/webhooks/clerk",express.raw({type:"application/json"}),clerkWebhook)
 
 if(fs.existsSync(publicDir)){
   app.use(express.static(publicDir));

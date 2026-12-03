@@ -1,7 +1,7 @@
 import express from "express";
 import "dotenv/config";
 import http from "http";
-import { Server } from "socket.io-client";
+import { Server } from "socket.io";
 
 
 const app = express();
@@ -20,19 +20,19 @@ function getReceiverSocketId(receiverId) {
 
 const onlineUsers = {};
 io.on("connection", (socket) => {
-    const userid=socket.handshake.query.userid;
+    const userid=socket.handshake.query.userId;
     if(userid){
         onlineUsers[userid]=socket.id;
     }
     // telling my new client , what were all the online users
-    io.emit("online-users", onlineUsers);
+    io.emit("getOnlineUsers", Object.keys(onlineUsers));
 
     socket.on("disconnect", () => {
         if(userid){
             delete onlineUsers[userid];
         }
         // telling everyone that a user logged out
-        io.emit("user-disconnected", userid);
+        io.emit("getOnlineUsers", Object.keys(onlineUsers));
     });
 });
 

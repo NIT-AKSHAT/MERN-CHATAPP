@@ -13,13 +13,20 @@
     "@clerk/react": "^6.19.7",
     "@heroui/react": "^3.2.8",
     "@heroui/styles": "^3.2.8",
+    "@internationalized/date": "^3.12.4",
+    "@react-aria/ssr": "^3.10.1",
+    "@react-aria/utils": "^3.34.1",
     "@tailwindcss/vite": "^4.3.5",
+    "axios": "^1.22.0",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
     "socket.io-client": "^4.8.4",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

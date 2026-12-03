@@ -1,7 +1,7 @@
 import User from "../models/user.module.js";
 import Message from "../models/message.model.js";
 import { hasImageKitConfig, uploadChatMedia } from "../lib/imagekit.js";
-import {getReceiverSocketId} from "../lib/socket.js"
+import {getReceiverSocketId, io} from "../lib/socket.js"
 
 
 export async function getUsers(req, res) {
@@ -79,10 +79,10 @@ export async function sendMessage(req, res) {
             const file=req.file;
             const uploadResult=await uploadChatMedia(file);
            if(req.file.mimetype.startsWith("image/")){
-            imageUrl=uploadResult.url;
+            imageUrl=uploadResult;
            }
            else if(req.file.mimetype.startsWith("video/")){
-            videoUrl=uploadResult.url;
+            videoUrl=uploadResult;
            }
            else{
             return res.status(400).json({message:"Invalid file type"});

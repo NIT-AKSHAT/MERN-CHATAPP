@@ -2,6 +2,7 @@ import { useWallpaper } from "../context/wallpaper";
 import { useChatStore } from "../store/useChatStore";
 import { useSelectedConversation } from "../hooks/useSelectedConversation";
 import { useEffect } from "react";
+import { useAuthStore } from "../store/useAuthStore";
 import ChatSidebar from "../components/chat/ChatSidebar";
 import { ChatHeader } from "../components/chat/ChatHeader";
 import { MessageList } from "../components/chat/MessageList";
@@ -16,7 +17,23 @@ function ChatPage() {
   const subscribeToMessages = useChatStore((state) => state.subscribeToMessages);
   const unsubscribeFromMessages = useChatStore((state) => state.unsubscribeFromMessages);
 
+  const checkAuth = useAuthStore((state) => state.checkAuth);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+  const socket = useAuthStore((state) => state.socket);
+
   const { activeConversation, activeConversationId, isLargeScreen } = useSelectedConversation();
+
+  // load the signed-in user's profile (needs _id) and open the socket connection
+  useEffect(() => {
+    checkAuth();
+    return () => clearAuth();
+  }, [checkAuth, clearAuth]);
+
+  // listen for incoming messages as soon as the socket exists
+  useEffect(() => {
+    subscribeToMessages();
+    return () => unsubscribeFromMessages();
+  }, [socket, subscribeToMessages, unsubscribeFromMessages]);
 
   useEffect(() => {
     getUsers();
@@ -27,11 +44,7 @@ function ChatPage() {
     if (!activeConversationId) return;
 
     getMessages(activeConversationId);
-    subscribeToMessages(activeConversationId);
-
-    // cleanup
-    return () => unsubscribeFromMessages();
-  }, [getMessages, activeConversationId, subscribeToMessages, unsubscribeFromMessages]);
+  }, [getMessages, activeConversationId]);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden p-2 sm:p-3 md:p-8" style={frameStyle}>
