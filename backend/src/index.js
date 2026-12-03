@@ -9,8 +9,8 @@ import path from "path"
 import clerkWebhook from "./webhooks/clerk.webhook.js"
 import authRoutes from "./routes/auth.route.js"
 import messageRoutes from "./routes/message.route.js"
+import { app, server } from "./lib/socket.js";
 
-const app=express();
 const PORT=process.env.PORT || 3001;
 // Optional: only needed if the frontend is served from a different origin.
 // When unset (same-origin monolith on Render), allow the request origin.
@@ -39,7 +39,7 @@ if(fs.existsSync(publicDir)){
 const startServer = async () => {
   try {
     await connectDB();
-    app.listen(PORT, () => {
+    server.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
   } catch (error) {

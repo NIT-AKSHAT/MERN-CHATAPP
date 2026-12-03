@@ -1,6 +1,8 @@
 import User from "../models/user.module.js";
 import Message from "../models/message.model.js";
 import { hasImageKitConfig, uploadChatMedia } from "../lib/imagekit.js";
+import {getReceiverSocketId} from "../lib/socket.js"
+
 
 export async function getUsers(req, res) {
   try {
@@ -94,6 +96,14 @@ export async function sendMessage(req, res) {
             video:videoUrl
          });
          await newMessage.save();
+
+         //todo: realtime with scenario
+         const receiverSocketId=getReceiverSocketId(receiverId);
+        if(receiverSocketId){
+            io.to(receiverSocketId).emit("newMessage", newMessage);
+        }
+
+
          res.status(201).json(newMessage);
     }
     catch (error) {
