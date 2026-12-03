@@ -8,6 +8,7 @@ import fs from "fs"
 import path from "path"
 import clerkWebhook from "./webhooks/clerk.webhook.js"
 import authRoutes from "./routes/auth.route.js"
+import messageRoutes from "./routes/message.route.js"
 
 const app=express();
 const PORT=process.env.PORT || 3001;
@@ -22,7 +23,7 @@ app.use(express.json());
 app.use(cors({origin:FRONTEND_URL, credentials:true}));
 app.use(clerkMiddleware());
 app.use("/api/auth",authRoutes);
-
+app.use("/api/messages",messageRoutes);
 
 
 app.use("/api/webhooks/clerk",express.raw({type:"application/json"}),clerkWebhook)
