@@ -1,7 +1,7 @@
 import User from "../models/user.module.js";
 import Message from "../models/message.model.js";
 import { hasImageKitConfig, uploadChatMedia } from "../lib/imagekit.js";
-import {getReceiverSocketId, io} from "../lib/socket.js"
+import {io} from "../lib/socket.js"
 
 
 export async function getUsers(req, res) {
@@ -109,12 +109,8 @@ export async function sendMessage(req, res) {
          });
          await newMessage.save();
 
-         //todo: realtime with scenario
-         const receiverSocketId=getReceiverSocketId(receiverId);
-        if(receiverSocketId){
-            io.to(receiverSocketId).emit("newMessage", newMessage);
-        }
-
+         // real-time: deliver to every open tab/socket of the receiver
+         io.to(String(receiverId)).emit("newMessage", newMessage);
 
          res.status(201).json(newMessage);
     }

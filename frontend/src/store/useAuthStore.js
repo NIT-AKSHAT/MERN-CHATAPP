@@ -33,7 +33,9 @@ export const useAuthStore = create((set, get) => ({
   },
 
   connectSocket: (user) => {
-    if (!user || get().socket?.connected) return;
+    // `socket` (not `socket.connected`): a socket that is still connecting must also block
+    // a second one - React StrictMode runs the effect twice and used to leak a socket.
+    if (!user || get().socket) return;
 
     const socket = io(BASE_URL, { query: { userId: user._id } });
 
@@ -46,7 +48,7 @@ export const useAuthStore = create((set, get) => ({
 
   disconnectSocket: () => {
     const socket = get().socket;
-    if (socket?.connected) socket.disconnect();
+    if (socket) socket.disconnect();
     set({ socket: null });
   },
 }));
