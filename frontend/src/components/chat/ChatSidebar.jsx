@@ -1,7 +1,7 @@
 import { getInitials, useSelectedConversation } from "../../hooks/useSelectedConversation";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useChatStore } from "../../store/useChatStore";
-import { APP_NAME, AppLogo } from "../AppLogo";
+import { APP_NAME, AppLogo } from "../AppLogo.jsx";
 import { UserButton } from "@clerk/react";
 
 import { SearchField, Tabs } from "@heroui/react";
