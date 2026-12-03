@@ -1,26 +1,37 @@
-import React from 'react'
-import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react'
-import {Button} from "@heroui/react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "@clerk/react";
+import ThemeProvider from "./context/ThemeProvider";
+import WallpaperProvider from "./context/WallpaperProvider";
+import ChatPage from "./pages/ChatPage";
+import AuthPage from "./pages/AuthPage";
 
-const App = () => {
-  return (
-    <div>
-      <h1 className="text-3xl font-bold">My App</h1>
-      <Button>Click me</Button>
-      
-      <header>
-        <Show when="signed-out">
-          <SignInButton mode="modal"/>
-          <SignUpButton mode="modal"/>
-        </Show>
-        <Show when="signed-in">
-          <UserButton />
-        </Show>
-      </header>
+function App() {
+    const { isSignedIn, isLoaded } = useAuth();
 
+    // todo: make this a better component
+    if (!isLoaded) return <p>loading...</p>;
 
-    </div>
-  )
+    return (
+        <ThemeProvider>
+            <WallpaperProvider>
+                <Routes>
+                    <Route
+                        path="/"
+                        element={
+                            isSignedIn ? <ChatPage /> : <Navigate to="/auth" replace />
+                        }
+                    />
+
+                    <Route
+                        path="/auth"
+                        element={
+                            !isSignedIn ? <AuthPage /> : <Navigate to="/" replace />
+                        }
+                    />
+                </Routes>
+            </WallpaperProvider>
+        </ThemeProvider>
+    );
 }
 
-export default App
+export default App;
