@@ -75,9 +75,21 @@ export async function sendMessage(req, res) {
        const senderId=req.user._id;
 
          let imageUrl=null,videoUrl=null;
-         if(req.file && hasImageKitConfig()){
+         if(req.file){
+            if(!hasImageKitConfig()){
+                return res.status(503).json({message:"Media uploads are not configured: set IMG_KIT_KEY (ImageKit PRIVATE key) in backend/.env"});
+            }
             const file=req.file;
-            const uploadResult=await uploadChatMedia(file);
+            let uploadResult;
+            try{
+                uploadResult=await uploadChatMedia(file);
+            }catch(uploadError){
+                console.error("ImageKit upload failed:",uploadError.message);
+                const invalidKey = uploadError.status===401 || uploadError.status===403;
+                return res.status(502).json({message: invalidKey
+                    ? "ImageKit rejected IMG_KIT_KEY. Use the PRIVATE key from ImageKit dashboard > Developer options."
+                    : "Media upload failed"});
+            }
            if(req.file.mimetype.startsWith("image/")){
             imageUrl=uploadResult;
            }

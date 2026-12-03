@@ -120,6 +120,7 @@ export const useChatStore = create((set, get) => ({
       return true;
     } catch (error) {
       console.error("Error in sendMediaMessage:", error);
+      window.alert(error.response?.data?.message ?? "Could not send the media message.");
       return false;
     } finally {
       set({ isSendingMedia: false });
