@@ -1,30 +1,53 @@
-import { UserButton } from "@clerk/react";
-import { APP_NAME, AppLogo } from "../components/AppLogo";
-import { ThemePresetPicker } from "../components/ThemePresetPicker";
-import { ThemeToggle } from "../components/ThemeToggle";
-import { WallpaperPicker } from "../components/WallpaperPicker";
 import { useWallpaper } from "../context/wallpaper";
+import { useChatStore } from "../store/useChatStore";
+import { useSelectedConversation } from "../hooks/useSelectedConversation";
+import { useEffect } from "react";
+import ChatSidebar from "../components/chat/ChatSidebar";
+import { ChatHeader } from "../components/chat/ChatHeader";
+import { MessageList } from "../components/chat/MessageList";
+import { ChatComposer } from "../components/chat/ChatComposer";
 
 function ChatPage() {
   const { frameStyle } = useWallpaper();
 
-  return (
-    <div className="box-border flex min-h-dvh flex-col p-3 sm:p-5 md:p-8" style={frameStyle}>
-      <div className="mx-auto flex w-full max-w-368 flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-background text-foreground">
-        <header className="flex shrink-0 items-center gap-2 border-b border-black/10 bg-[#F6F6F6]/95 px-3 py-2 dark:border-white/10 dark:bg-[#1C1C1E]/95">
-          <div className="flex flex-1 items-center gap-2.5 px-1">
-            <AppLogo size={30} className="rounded-[7px]" alt="" />
-            <p className="text-[15px] font-semibold">{APP_NAME}</p>
-          </div>
-          <WallpaperPicker />
-          <ThemePresetPicker />
-          <ThemeToggle />
-          <UserButton />
-        </header>
+  const getConversations = useChatStore((state) => state.getConversations);
+  const getMessages = useChatStore((state) => state.getMessages);
+  const getUsers = useChatStore((state) => state.getUsers);
+  const subscribeToMessages = useChatStore((state) => state.subscribeToMessages);
+  const unsubscribeFromMessages = useChatStore((state) => state.unsubscribeFromMessages);
 
-        <main className="flex flex-1 items-center justify-center p-6 text-[#8E8E93]">
-          Select a conversation to start messaging.
-        </main>
+  const { activeConversation, activeConversationId, isLargeScreen } = useSelectedConversation();
+
+  useEffect(() => {
+    getUsers();
+    getConversations();
+  }, [getConversations, getUsers]);
+
+  useEffect(() => {
+    if (!activeConversationId) return;
+
+    getMessages(activeConversationId);
+    subscribeToMessages(activeConversationId);
+
+    // cleanup
+    return () => unsubscribeFromMessages();
+  }, [getMessages, activeConversationId, subscribeToMessages, unsubscribeFromMessages]);
+
+  return (
+    <div className="flex h-dvh flex-col overflow-hidden p-2 sm:p-3 md:p-8" style={frameStyle}>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 overflow-hidden rounded-2xl border border-border bg-background text-foreground">
+        <ChatSidebar />
+
+        <div
+          className={`flex-1 flex-col overflow-hidden ${
+            !isLargeScreen && !activeConversationId ? "hidden lg:flex" : "flex"
+          }`}
+        >
+          <ChatHeader />
+          <MessageList />
+
+          {activeConversation ? <ChatComposer /> : null}
+        </div>
       </div>
     </div>
   );
